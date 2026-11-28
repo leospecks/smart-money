@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.idea/
+
+# Cached downloads (re-created by run_backtest.py; price data is not redistributable)
+data/
+
+# Template copied from another project
+template/
+
+# LaTeX build artefacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.run.xml
+paper/*-blx.bib
+paper/_minted*/
+paper/build/

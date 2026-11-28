@@ -1,0 +1,321 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Wenneker Article
+% LaTeX Template
+% Version 2.0 (28/2/17)
+%
+% This template was downloaded from:
+% http://www.LaTeXTemplates.com
+%
+% Authors:
+% Vel (vel@LaTeXTemplates.com)
+% Frits Wenneker
+%
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[10pt, a4paper, twocolumn]{article} % 10pt font size (11 and 12 also possible), A4 paper (letterpaper for US letter) and two column layout (remove for one column)
+
+\input{Document Setup/structure} % Specifies the document structure and loads requires packages
+
+%----------------------------------------------------------------------------------------
+%	ARTICLE INFORMATION
+%----------------------------------------------------------------------------------------
+
+\title{Smart Money Project} % The article title
+
+\author{
+	\authorstyle{Leo Specks} % Authors
+	\newline\newline % Space before institutions
+	https://github.com/leospecks  %\today % Date
+}
+
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+\maketitle % Print the title
+
+\thispagestyle{firstpage} % Apply the page style for the first page (no headers and footers)
+
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+
+% Once written, put the abstract inside \lettrineabstract{...} (plain text: the first letter becomes the drop cap).
+%\lettrineabstract{Lorem ipsum ...}
+\noindent\placeholder{Abstract (about 150 words, to be placed in \texttt{\textbackslash lettrineabstract}): research question (can an investor earn excess returns by copying the net positions of dealers, asset managers and leveraged funds reported in the weekly CFTC Traders in Financial Futures report?); data (13 financial futures, 2006--2026); method (five signal definitions, follow/fade, holding horizons of 1--26 weeks, vol-targeted equal-risk portfolio, realistic publication lag and costs, in-sample/out-of-sample split); main finding (no configuration survives out-of-sample, copying asset managers is mostly market beta); one sentence on implications.}
+
+%----------------------------------------------------------------------------------------
+%	ARTICLE CONTENTS
+%----------------------------------------------------------------------------------------
+\newpage
+\section{Introduction}
+\placeholder{Motivation: the CFTC publishes every week how different groups of traders are positioned in futures markets. The popular idea of following the ``smart money'' suggests that copying informed participants could be profitable. State why this is attractive to a retail investor (free, public, weekly data) and why it might not work (publication delay, positions partly reflect hedging rather than views).}
+
+\placeholder{Research question, stated explicitly: does copying the net positions of the three TFF trader categories (intermediaries, institutional investors, leveraged funds) for a predefined holding horizon generate risk-adjusted returns above a simple always-long benchmark, after accounting for publication lag and trading costs?}
+
+\placeholder{Short summary of the related literature: who has studied COT positions and returns (e.g. \citet{wang2003}, \citet{sanders2004}, \citet{moskowitz2012}, \citet{kang2020}), and the literature on overfitting and multiple testing in backtests (\citet{lo2002}, \citet{bailey2014}, \citet{harvey2016}).}
+
+\placeholder{Preview of the results in two or three sentences, and a roadmap of the paper (Section~\ref{sec:data} data, Section~\ref{sec:method} methodology, Section~\ref{sec:results} results, Section~\ref{sec:robust} robustness, Section~\ref{sec:conclusion} conclusion).}
+
+%------------------------------------------------
+\section{Data}
+\label{sec:data}
+
+\subsection{The Traders in Financial Futures report}
+\placeholder{Describe the CFTC Commitments of Traders program and the TFF report \citep{cftc_tff}: weekly, futures-only version used, available since June 2006, reporting thresholds. Define the three trader categories used in the paper (Dealer/Intermediary, Asset Manager/Institutional, Leveraged Funds) and mention the categories that are not used (Other Reportables, Non-reportables). Note that the TFF report only covers financial futures, so commodities are excluded. Name the data source (CFTC Socrata API, dataset \texttt{gpe5-46if}) and mention that markets are matched by CFTC contract code because contract names change over time.}
+
+\begin{figure*}[t]
+	\includegraphics[width=\linewidth]{Pictures/positioning.pdf} % Figure image
+	\caption{Net positioning of dealers, asset managers and leveraged funds, measured as $(\text{long}-\text{short})/\text{open interest}$, in three representative markets, 2006--2026.} % Figure caption
+	\label{fig:positioning} % Label for referencing with \ref{fig:positioning}
+\end{figure*}
+
+\placeholder{Discuss Figure~\ref{fig:positioning}: positions are highly persistent and structurally one-sided (asset managers long equities, leveraged funds short Treasuries because of the basis trade, dealers on the other side). This motivates looking not only at the sign of the position but also at changes and deviations from normal levels.}
+
+\subsection{Market universe and prices}
+\placeholder{List the 13 markets (equity indices, US Treasuries, currencies) and refer to Table~\ref{tab:universe}. Price data: daily front-month continuous futures from Yahoo Finance; ETF proxies used as a robustness check. Explain the roll-gap problem of unadjusted front-month series and the filter used (a move larger than four trailing standard deviations that is not confirmed by the ETF is treated as a roll artefact). Mention the Russell 2000 data gap (2008--2017).}
+
+\begin{table}[b] % Single column table
+	\centering
+	\begin{tabular}{l l c c}
+		\toprule
+		Market & Class & Future & ETF \\
+		\midrule
+		S\&P 500 & Equity & ES & SPY \\
+		Nasdaq-100 & Equity & NQ & QQQ \\
+		Russell 2000 & Equity & RTY & IWM \\
+		UST 2Y & Rates & ZT & SHY \\
+		UST 5Y & Rates & ZF & IEI \\
+		UST 10Y & Rates & ZN & IEF \\
+		UST 30Y & Rates & ZB & TLT \\
+		EUR & FX & 6E & FXE \\
+		JPY & FX & 6J & FXY \\
+		GBP & FX & 6B & FXB \\
+		AUD & FX & 6A & FXA \\
+		CAD & FX & 6C & FXC \\
+		CHF & FX & 6S & FXF \\
+		\bottomrule
+	\end{tabular}
+	\caption{Market universe with futures ticker and ETF proxy.}
+	\label{tab:universe}
+\end{table}
+
+%------------------------------------------------
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Positioning signals}
+\placeholder{Define the normalised net position of actor $a$ in market $i$ in week $t$ (Equation~\ref{eq:net}), explain why it is divided by open interest (comparability across markets and time) and why spread positions are excluded.}
+
+\begin{equation}
+    n^{a}_{i,t} = \frac{L^{a}_{i,t} - S^{a}_{i,t}}{OI_{i,t}}
+\label{eq:net}
+\end{equation}
+
+\placeholder{Describe the five signal definitions and give their formulas: (i) level, $s_t=\operatorname{sign}(n_t)$, the literal ``copy the position''; (ii) and (iii) one- and four-week change, $s_t=\operatorname{sign}(n_t-n_{t-k})$; (iv) and (v) trailing $z$-score over 52 and 156 weeks (Equation~\ref{eq:z}). Stress that all transformations only use information available at time $t$. Explain the ``follow'' and ``fade'' (contrarian) versions.}
+
+\begin{equation}
+    z_{t} = \frac{n_t - \bar{n}_{t-w+1:t}}{\hat{\sigma}\left(n_{t-w+1:t}\right)}, \qquad w \in \{52, 156\}
+\label{eq:z}
+\end{equation}
+
+\subsection{Timing and holding horizon}
+\begin{figure}[t]
+	\includegraphics[width=\linewidth]{Pictures/timeline.pdf} % Figure image
+	\caption{Timing of the strategy: positions are measured on Tuesday, published on Friday at 15:30 ET and traded at the close of the following Monday.} % Figure caption
+	\label{fig:timeline} % Label for referencing with \ref{fig:timeline}
+\end{figure}
+\placeholder{Explain the publication delay (Figure~\ref{fig:timeline}) and why entering at the Tuesday close would be look-ahead bias. Then explain how a holding horizon of $H$ weeks is implemented with $H$ overlapping weekly tranches, each with $1/H$ of the capital (Equation~\ref{eq:tranche}), and why this removes the dependence on an arbitrary starting week. Horizons tested: $H\in\{1,4,13,26\}$ weeks.}
+
+\begin{equation}
+    p_{i,t} = \frac{1}{H}\sum_{k=0}^{H-1} s_{i,t-k}
+\label{eq:tranche}
+\end{equation}
+
+\subsection{Portfolio construction and costs}
+\placeholder{Volatility targeting: each market is scaled to 10\% annualised volatility using trailing 60-day realised volatility known at the time of trading, capped at a leverage of five. The portfolio is the equal-risk average across markets. Give the daily return including costs (Equation~\ref{eq:pnl}) and state the assumed per-market cost (approximately one tick) and why futures returns are excess returns.}
+
+\begin{equation}
+\begin{split}
+    r^{p}_{t+1} &= \frac{1}{N_t}\sum_{i} \Big( w_{i,t}\, r_{i,t+1} - c_i \left|w_{i,t}-w_{i,t-1}\right| \Big),\\
+    w_{i,t} &= p_{i,t}\,\min\!\left(\frac{\sigma^{*}}{\hat{\sigma}_{i,t}},\, 5\right)
+\end{split}
+\label{eq:pnl}
+\end{equation}
+
+\subsection{Evaluation and benchmark}
+\placeholder{Benchmark: always long in every market with identical sizing, timing and costs. Performance measures: Sharpe ratio, CAGR, volatility, maximum drawdown, weekly hit rate, turnover, correlation to the benchmark. In-sample period June 2006 to December 2019, out-of-sample period January 2020 to November 2026. Explain the multiple-testing problem: 3 actors $\times$ 5 signals $\times$ 2 directions $\times$ 4 horizons = 120 configurations. Describe how the noise level of the Sharpe ratio is estimated with randomly shuffled signals and how it scales with the length of the sample (Equation~\ref{eq:se}).}
+
+\begin{equation}
+    \operatorname{SE}\big(\widehat{SR}\big) \approx \sqrt{\frac{1+\tfrac{1}{2}SR^2}{T}}
+\label{eq:se}
+\end{equation}
+
+\placeholder{Short paragraph on the validation checks of the backtest engine: a constant long signal reproduces the benchmark exactly, shuffled signals give a Sharpe ratio of about zero, and the results change when the publication lag is removed.}
+
+%------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\subsection{Copying the net position}
+\placeholder{Results of the literal strategy (sign of the net position) for each actor, Figure~\ref{fig:equity}. Main point: copying asset managers is mostly a long position in equities and therefore highly correlated with the benchmark (correlation of about 0.6). Copying dealers loses in-sample and gains out-of-sample. Copying leveraged funds does not add value. Refer to the benchmark statistics in Table~\ref{tab:benchmark}.}
+
+\begin{figure*}[t]
+	\includegraphics[width=\linewidth]{Pictures/equity_level.pdf} % Figure image
+	\caption{Cumulative return of copying the sign of each actor's net position for holding horizons $H=\{1,4,13,26\}$ weeks compared with an always-long portfolio. All strategies are volatility-targeted, equal-risk portfolios of 13 futures markets after costs. The shaded area marks the out-of-sample period.} % Figure caption
+	\label{fig:equity} % Label for referencing with \ref{fig:equity}
+\end{figure*}
+
+\begin{table}[b] % Single column table
+	\centering
+	\begin{tabular}{l c c c c}
+		\toprule
+		Period & Sharpe & CAGR & Vol. & Max DD \\
+		\midrule
+		In-sample & 0.45 & 2.2\% & 5.1\% & $-15.1$\% \\
+		Out-of-sample & $-0.17$ & $-1.3$\% & 6.3\% & $-21.0$\% \\
+		Full sample & 0.21 & 1.0\% & 5.5\% & $-21.0$\% \\
+		\bottomrule
+	\end{tabular}
+	\caption{Always-long benchmark (equal-risk portfolio of 13 futures, after costs).}
+	\label{tab:benchmark}
+\end{table}
+
+\subsection{All signals and holding horizons}
+\placeholder{Discuss the full grid of portfolio Sharpe ratios in Figure~\ref{fig:heatmap}. Points to cover: no row is consistently positive in both periods; the sign of several signals flips between in-sample and out-of-sample (e.g. dealer signals); longer horizons do not systematically help; changes in positioning ($\Delta_1$, $\Delta_4$) of asset managers are negative in both periods. Mention that the fade direction is approximately the negative of the follow direction minus costs.}
+
+\begin{figure*}[t]
+	\includegraphics[width=\linewidth]{Pictures/heatmap_portfolio.pdf} % Figure image
+	\caption{Sharpe ratio of the equal-risk portfolio when following each actor, by signal definition and holding horizon $H$, in-sample (left) and out-of-sample (right). Level is the sign of the net position, $\Delta_k$ the sign of its $k$-week change and $z_w$ the sign of its trailing $w$-week $z$-score.} % Figure caption
+	\label{fig:heatmap} % Label for referencing with \ref{fig:heatmap}
+\end{figure*}
+
+\subsection{Out-of-sample persistence}
+\placeholder{Use Figure~\ref{fig:isoos} to show that in-sample performance does not predict out-of-sample performance (no positive relationship, points do not lie along the diagonal). Report the best in-sample configuration per actor and its out-of-sample result from Table~\ref{tab:best}. Interpret: the best in-sample results are what one would expect from choosing the maximum out of many noisy strategies.}
+
+\begin{figure}[t]
+	\includegraphics[width=\linewidth]{Pictures/is_vs_oos.pdf} % Figure image
+	\caption{In-sample versus out-of-sample Sharpe ratio of all 60 follow configurations. The grey rectangle marks the $\pm 2\sigma$ range of randomly shuffled signals in each period.} % Figure caption
+	\label{fig:isoos} % Label for referencing with \ref{fig:isoos}
+\end{figure}
+
+\begin{table}[b] % Single column table
+	\centering
+	\begin{tabular}{l l c c c}
+		\toprule
+		Actor & Config. & IS & OOS & $\rho_{\text{bench}}$ \\
+		\midrule
+		Asset mgr. & level, follow, 26w & 0.44 & $-0.01$ & 0.60 \\
+		Dealers & $z_{52}$, fade, 1w & 0.35 & $-0.43$ & $-0.05$ \\
+		Lev. funds & $z_{156}$, follow, 4w & 0.30 & $-0.88$ & $-0.25$ \\
+		\bottomrule
+	\end{tabular}
+	\caption{Best in-sample configuration per actor (out of 40 each) and its out-of-sample Sharpe ratio and correlation with the benchmark.}
+	\label{tab:best}
+\end{table}
+
+\subsection{Statistical significance}
+\placeholder{Compare the distribution of out-of-sample Sharpe ratios of the tested strategies with the distribution obtained from shuffled signals (Figure~\ref{fig:null}). Report the noise band (about $\pm 0.4$ over the full sample and about $\pm 0.8$ out-of-sample at two standard deviations) and conclude that no configuration is distinguishable from chance. Optionally mention the deflated Sharpe ratio \citep{bailey2014}.}
+
+\begin{figure}[t]
+	\includegraphics[width=\linewidth]{Pictures/null_distribution.pdf} % Figure image
+	\caption{Out-of-sample Sharpe ratios of the 60 follow configurations compared with 300 randomly shuffled signals.} % Figure caption
+	\label{fig:null} % Label for referencing with \ref{fig:null}
+\end{figure}
+
+\subsection{Results by market}
+\placeholder{Short discussion of the per-market results in Figure~\ref{fig:markets} (Appendix): whether any asset class (equities, rates, FX) behaves differently, and that single-market results are even noisier than the portfolio.}
+
+%------------------------------------------------
+\section{Robustness}
+\label{sec:robust}
+\placeholder{Results with ETF proxies instead of futures (converted to excess returns by subtracting the T-bill rate) and the comparison of benchmark Sharpe ratios between both price sources. Sensitivity to the publication lag and to the cost assumption (frictionless and twice the costs). State whether any conclusion changes.}
+
+\section{Limitations}
+\placeholder{Limitations: closing prices from Yahoo Finance are not tradable fills; front-month futures still contain small roll effects; only financial futures are covered (commodities would require the Disaggregated report with other trader categories); a single fixed in-sample/out-of-sample split instead of a walk-forward analysis; the out-of-sample period has now been observed and is no longer a clean hold-out.}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\placeholder{Answer the research question directly: copying the positions of the TFF trader categories does not produce a robust edge over an always-long benchmark. Summarise the three main reasons (structural positions mostly reproduce beta, publication lag, results do not persist out-of-sample). Give an outlook: commodities via the Disaggregated report, cross-sectional signals, a walk-forward evaluation, and a fresh hold-out period from 2027 onwards.}
+
+%----------------------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+%----------------------------------------------------------------------------------------
+
+\clearpage % Draft only: flushes all pending figures before the bibliography; remove once the text is written
+\printbibliography[title={Bibliography}] % Print the bibliography, section title in curly brackets
+
+%----------------------------------------------------------------------------------------
+
+\appendix
+\section*{Appendix A: Results by market}
+
+\begin{figure}[H]
+	\includegraphics[width=\linewidth]{Pictures/heatmap_markets.pdf} % Figure image
+	\caption{Full-sample Sharpe ratio of following each actor in each individual market, by signal definition, for holding horizons of 4 weeks (top) and 26 weeks (bottom).} % Figure caption
+	\label{fig:markets} % Label for referencing with \ref{fig:markets}
+\end{figure}
+
+\newpage
+\section*{Appendix B: Python code}
+\placeholder{Short introduction to the code: structure of the project (data download, signals, backtest engine, metrics, reporting), how to run it, and where it is available (GitHub).}
+
+\begin{minted}{python}
+pip -q install pandas numpy requests yfinance matplotlib
+\end{minted}
+
+\begin{minted}{python}
+# NET POSITION OF EACH ACTOR, NORMALISED BY OPEN INTEREST
+def net_positions(cot):
+    out = {}
+    for actor, (lc, sc) in ACTORS.items():
+        x = cot.assign(net=(cot[lc] - cot[sc]) / cot["open_interest_all"])
+        out[actor] = x.pivot(index="report_date", columns="market", values="net")
+    return out
+\end{minted}
+
+\begin{minted}{python}
+# SIGNAL DEFINITIONS (ONLY PAST INFORMATION IS USED)
+def make_signal(net, kind):
+    out = {}
+    for m in net.columns:
+        s = net[m].dropna()
+        if kind == "level":
+            x = s
+        elif kind.startswith("chg"):
+            x = s.diff(int(kind[3:]))
+        elif kind.startswith("z"):
+            w = int(kind[1:])
+            x = (s - s.rolling(w).mean()) / s.rolling(w).std()
+        out[m] = np.sign(x)
+    return pd.DataFrame(out).reindex(net.index)
+\end{minted}
+
+\begin{minted}{python}
+# WEEKLY SIGNAL -> DAILY POSITION WITH PUBLICATION LAG AND H OVERLAPPING TRANCHES
+def daily_position(signal, horizon, trading_days, lag_days):
+    ed = entry_dates(signal.index, trading_days, lag_days)
+    sig = signal.copy()
+    sig.index = ed.values
+    pos = sig.fillna(0.0).rolling(horizon, min_periods=1).sum() / horizon
+    return pos.reindex(trading_days).ffill()
+\end{minted}
+
+\begin{minted}{python}
+# DAILY P&L WITH VOLATILITY TARGETING AND COSTS
+def run(signal, ret, lev, horizon, cfg):
+    pos = daily_position(signal, horizon, ret.index, cfg.lag_days)
+    w = pos * lev                          # exposure decided at the close of day t
+    gross = w.shift(1) * ret               # earns the return of day t+1
+    cost = (w.diff().abs() * bps / 1e4).shift(1)
+    return gross - cost
+\end{minted}
+
+\end{document}
