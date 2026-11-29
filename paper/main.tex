@@ -54,8 +54,10 @@
 %----------------------------------------------------------------------------------------
 %	ARTICLE CONTENTS
 %----------------------------------------------------------------------------------------
-\newpage
+%\newpage
 \section{Introduction}
+In this project, I try to follow the "smart money" and test the performance of a trading strategy based on the net positions of different market participants, e.g. intermediaries, institutional investors and leveraged funds. Every week the CFTC publishes a report on how aggregated groups of traders are positioned in futures markets. I perform an in-sample test of multiple strategies based on these reported positions and choose the best performing ones to simulate their out-of-sample profitability. The question I try to answer is whether copying the net positions of any of the three trader categories generate risk-adjusted returns above a simple always-long benchmark. A positive result would be interesting to retail investors as the strategy soley relies on publicly available and free data. However, there are some reasons why it might not work. Positions reported to the CFTC might partly or entirely reflect hedging of other positions rather than views. Furthermore, the weekly positions are a snapshot as of every Tuesday and are only reported on the following Friday. By that time the positions might have changed, or the prices might have already moved.
+
 \placeholder{Motivation: the CFTC publishes every week how different groups of traders are positioned in futures markets. The popular idea of following the ``smart money'' suggests that copying informed participants could be profitable. State why this is attractive to a retail investor (free, public, weekly data) and why it might not work (publication delay, positions partly reflect hedging rather than views).}
 
 \placeholder{Research question, stated explicitly: does copying the net positions of the three TFF trader categories (intermediaries, institutional investors, leveraged funds) for a predefined holding horizon generate risk-adjusted returns above a simple always-long benchmark, after accounting for publication lag and trading costs?}
