@@ -79,7 +79,7 @@ def main():
     bench_pnl = bt.run(const, ret, lev, 1, cfg)
     rows = []
     for r in evaluate(bench_pnl, bench_pnl, bt.daily_position(const, 1, ret.index, cfg.lag_days), cfg):
-        rows.append(dict(actor="benchmark", signal="long", direction="follow", horizon=0, **r))
+        rows.append(dict(actor="benchmark", signal="long", direction="follow", horizon="-", **r))
 
     curves = {}
     for actor in ACTORS:
@@ -131,6 +131,8 @@ def report(grid, curves, bench, cfg, out_dir):
 
     # pivot: rows actor|signal, cols period x horizon, follow direction (fade ~ negative of this)
     pv = port.pivot_table(index=["actor", "signal"], columns=["period", "horizon"], values="sharpe")
+    pv = pv.reindex(columns=pd.MultiIndex.from_product([["IS", "OOS", "FULL"], cfg.horizons],
+                                                       names=["period", "horizon"]))
     print("\nPortfolio Sharpe, FOLLOW direction (fade ~ -Sharpe minus costs):")
     print(pv[["IS", "OOS"]].round(2).to_string())
 
@@ -139,7 +141,7 @@ def report(grid, curves, bench, cfg, out_dir):
     is_ = allp[allp.period == "IS"].set_index(["actor", "signal", "direction", "horizon"])
     oos = allp[allp.period == "OOS"].set_index(["actor", "signal", "direction", "horizon"])
     best = is_.groupby(level="actor")["sharpe"].idxmax()
-    print("\nBest IN-SAMPLE config per actor (120 configs tested in total -> heavy selection bias) "
+    print(f"\nBest IN-SAMPLE config per actor ({len(is_)} configs tested in total -> heavy selection bias) "
           "and its OUT-OF-SAMPLE result:")
     sel = pd.DataFrame({"IS_sharpe": is_.loc[best.values, "sharpe"].values,
                         "OOS_sharpe": oos.loc[best.values, "sharpe"].values,
@@ -153,7 +155,6 @@ def report(grid, curves, bench, cfg, out_dir):
     for ax, per in zip(axes, ["IS", "OOS"]):
         mat = pv[per]
         mat.index = [f"{a} | {s}" for a, s in mat.index]
-        mat.columns = [f"{h}w" for h in mat.columns]
         im = heatmap(ax, mat, f"{per}  (benchmark Sharpe {b.loc[per, 'sharpe']:.2f})")
     fig.colorbar(im, ax=axes, shrink=0.6, label="Sharpe ratio (follow)")
     fig.suptitle("Equal-risk portfolio Sharpe: follow actor positioning, by signal and holding horizon",
@@ -171,8 +172,8 @@ def report(grid, curves, bench, cfg, out_dir):
                              sharey=True)
     for ax, m in zip(axes.flat, markets):
         mat = mk[mk.market == m].pivot_table(index=["actor", "signal"], columns="horizon", values="sharpe")
+        mat = mat.reindex(columns=cfg.horizons)
         mat.index = [f"{a}|{s}" for a, s in mat.index]
-        mat.columns = [f"{h}w" for h in mat.columns]
         heatmap(ax, mat, m)
     for ax in list(axes.flat)[n:]:
         ax.axis("off")
@@ -184,9 +185,9 @@ def report(grid, curves, bench, cfg, out_dir):
     # ---- figure 3: equity curves, literal 'copy the level' for each actor vs benchmark
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
     for ax, actor in zip(axes, ACTORS):
-        for h, alpha in zip(cfg.horizons, [0.35, 0.55, 0.8, 1.0]):
+        for h, alpha in zip(cfg.horizons, np.linspace(0.3, 1.0, len(cfg.horizons))):
             c = curves[(actor, "level", "follow", h)]
-            ax.plot((1 + c).cumprod(), color=C_STRAT, lw=1.5, alpha=alpha, label=f"copy level, {h}w")
+            ax.plot((1 + c).cumprod(), color=C_STRAT, lw=1.5, alpha=alpha, label=f"copy level, {h}")
         ax.plot((1 + bench).cumprod(), color=C_BENCH, lw=2, label="always long")
         ax.axvspan(pd.Timestamp(cfg.oos_start), bench.index[-1], color="#efefef", zorder=0)
         ax.set_yscale("log")

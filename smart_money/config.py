@@ -47,7 +47,8 @@ ACTORS = {
 # Signal definitions (see signals.py)
 SIGNALS = ["level", "chg1", "chg4", "z52", "z156"]
 DIRECTIONS = {"follow": 1, "fade": -1}
-HORIZONS = [1, 4, 13, 26]  # holding period in weeks
+# holding period: 'Nd' = N trading days after entry (then flat), 'Nw' = N overlapping weekly tranches
+HORIZONS = ["1d", "3d", "1w", "4w", "13w", "26w"]
 
 
 @dataclass

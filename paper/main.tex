@@ -49,7 +49,7 @@
 
 % Once written, put the abstract inside \lettrineabstract{...} (plain text: the first letter becomes the drop cap).
 %\lettrineabstract{Lorem ipsum ...}
-\noindent\placeholder{Abstract (about 150 words, to be placed in \texttt{\textbackslash lettrineabstract}): research question (can an investor earn excess returns by copying the net positions of dealers, asset managers and leveraged funds reported in the weekly CFTC Traders in Financial Futures report?); data (13 financial futures, 2006--2026); method (five signal definitions, follow/fade, holding horizons of 1--26 weeks, vol-targeted equal-risk portfolio, realistic publication lag and costs, in-sample/out-of-sample split); main finding (no configuration survives out-of-sample, copying asset managers is mostly market beta); one sentence on implications.}
+\noindent\placeholder{Abstract (about 150 words, to be placed in \texttt{\textbackslash lettrineabstract}): research question (can an investor earn excess returns by copying the net positions of dealers, asset managers and leveraged funds reported in the weekly CFTC Traders in Financial Futures report?); data (13 financial futures, 2006--2026); method (five signal definitions, follow/fade, holding horizons from 1 day to 26 weeks, vol-targeted equal-risk portfolio, realistic publication lag and costs, in-sample/out-of-sample split); main finding (no configuration survives out-of-sample, copying asset managers is mostly market beta); one sentence on implications.}
 
 %----------------------------------------------------------------------------------------
 %	ARTICLE CONTENTS
@@ -132,7 +132,7 @@
 	\caption{Timing of the strategy: positions are measured on Tuesday, published on Friday at 15:30 ET and traded at the close of the following Monday.} % Figure caption
 	\label{fig:timeline} % Label for referencing with \ref{fig:timeline}
 \end{figure}
-\placeholder{Explain the publication delay (Figure~\ref{fig:timeline}) and why entering at the Tuesday close would be look-ahead bias. Then explain how a holding horizon of $H$ weeks is implemented with $H$ overlapping weekly tranches, each with $1/H$ of the capital (Equation~\ref{eq:tranche}), and why this removes the dependence on an arbitrary starting week. Horizons tested: $H\in\{1,4,13,26\}$ weeks.}
+\placeholder{Explain the publication delay (Figure~\ref{fig:timeline}) and why entering at the Tuesday close would be look-ahead bias. Then explain how a holding horizon of $H$ weeks is implemented with $H$ overlapping weekly tranches, each with $1/H$ of the capital (Equation~\ref{eq:tranche}), and why this removes the dependence on an arbitrary starting week. Explain the sub-weekly horizons of 1 and 3 trading days: the position is opened at the entry close with full capital, held for $H$ days and then closed, so the strategy is flat for the rest of the week. Horizons tested: $H\in\{$1d, 3d, 1w, 4w, 13w, 26w$\}$. Note that short horizons are only meaningful if the trade happens soon after publication; mention the Friday-close variant (lag of 3 days) as an optimistic case, since rates and FX futures settle before the 15:30 ET release.}
 
 \begin{equation}
     p_{i,t} = \frac{1}{H}\sum_{k=0}^{H-1} s_{i,t-k}
@@ -151,7 +151,7 @@
 \end{equation}
 
 \subsection{Evaluation and benchmark}
-\placeholder{Benchmark: always long in every market with identical sizing, timing and costs. Performance measures: Sharpe ratio, CAGR, volatility, maximum drawdown, weekly hit rate, turnover, correlation to the benchmark. In-sample period June 2006 to December 2019, out-of-sample period January 2020 to November 2026. Explain the multiple-testing problem: 3 actors $\times$ 5 signals $\times$ 2 directions $\times$ 4 horizons = 120 configurations. Describe how the noise level of the Sharpe ratio is estimated with randomly shuffled signals and how it scales with the length of the sample (Equation~\ref{eq:se}).}
+\placeholder{Benchmark: always long in every market with identical sizing, timing and costs. Performance measures: Sharpe ratio, CAGR, volatility, maximum drawdown, weekly hit rate, turnover, correlation to the benchmark. In-sample period June 2006 to December 2019, out-of-sample period January 2020 to November 2026. Explain the multiple-testing problem: 3 actors $\times$ 5 signals $\times$ 2 directions $\times$ 6 horizons = 180 configurations. Describe how the noise level of the Sharpe ratio is estimated with randomly shuffled signals and how it scales with the length of the sample (Equation~\ref{eq:se}).}
 
 \begin{equation}
     \operatorname{SE}\big(\widehat{SR}\big) \approx \sqrt{\frac{1+\tfrac{1}{2}SR^2}{T}}
@@ -169,7 +169,7 @@
 
 \begin{figure*}[t]
 	\includegraphics[width=\linewidth]{Pictures/equity_level.pdf} % Figure image
-	\caption{Cumulative return of copying the sign of each actor's net position for holding horizons $H=\{1,4,13,26\}$ weeks compared with an always-long portfolio. All strategies are volatility-targeted, equal-risk portfolios of 13 futures markets after costs. The shaded area marks the out-of-sample period.} % Figure caption
+	\caption{Cumulative return of copying the sign of each actor's net position for holding horizons from 1 day to 26 weeks compared with an always-long portfolio. All strategies are volatility-targeted, equal-risk portfolios of 13 futures markets after costs. The shaded area marks the out-of-sample period.} % Figure caption
 	\label{fig:equity} % Label for referencing with \ref{fig:equity}
 \end{figure*}
 
@@ -189,7 +189,7 @@
 \end{table}
 
 \subsection{All signals and holding horizons}
-\placeholder{Discuss the full grid of portfolio Sharpe ratios in Figure~\ref{fig:heatmap}. Points to cover: no row is consistently positive in both periods; the sign of several signals flips between in-sample and out-of-sample (e.g. dealer signals); longer horizons do not systematically help; changes in positioning ($\Delta_1$, $\Delta_4$) of asset managers are negative in both periods. Mention that the fade direction is approximately the negative of the follow direction minus costs.}
+\placeholder{Discuss the full grid of portfolio Sharpe ratios in Figure~\ref{fig:heatmap}. Points to cover: no row is consistently positive in both periods; the sign of several signals flips between in-sample and out-of-sample (e.g. dealer signals); longer horizons do not systematically help; the 1- and 3-day horizons are the worst because they trade twice a week while being invested only part of the time, so costs dominate (without costs they are indistinguishable from zero); changes in positioning ($\Delta_1$, $\Delta_4$) of asset managers are negative in both periods. Mention that the fade direction is approximately the negative of the follow direction minus costs.}
 
 \begin{figure*}[t]
 	\includegraphics[width=\linewidth]{Pictures/heatmap_portfolio.pdf} % Figure image
@@ -202,7 +202,7 @@
 
 \begin{figure}[t]
 	\includegraphics[width=\linewidth]{Pictures/is_vs_oos.pdf} % Figure image
-	\caption{In-sample versus out-of-sample Sharpe ratio of all 60 follow configurations. The grey rectangle marks the $\pm 2\sigma$ range of randomly shuffled signals in each period.} % Figure caption
+	\caption{In-sample versus out-of-sample Sharpe ratio of all 90 follow configurations. The grey rectangle marks the $\pm 2\sigma$ range of randomly shuffled signals in each period.} % Figure caption
 	\label{fig:isoos} % Label for referencing with \ref{fig:isoos}
 \end{figure}
 
@@ -217,7 +217,7 @@
 		Lev. funds & $z_{156}$, follow, 4w & 0.30 & $-0.88$ & $-0.25$ \\
 		\bottomrule
 	\end{tabular}
-	\caption{Best in-sample configuration per actor (out of 40 each) and its out-of-sample Sharpe ratio and correlation with the benchmark.}
+	\caption{Best in-sample configuration per actor (out of 60 each) and its out-of-sample Sharpe ratio and correlation with the benchmark.}
 	\label{tab:best}
 \end{table}
 
@@ -226,7 +226,7 @@
 
 \begin{figure}[t]
 	\includegraphics[width=\linewidth]{Pictures/null_distribution.pdf} % Figure image
-	\caption{Out-of-sample Sharpe ratios of the 60 follow configurations compared with 300 randomly shuffled signals.} % Figure caption
+	\caption{Out-of-sample Sharpe ratios of the 90 follow configurations compared with 300 randomly shuffled signals.} % Figure caption
 	\label{fig:null} % Label for referencing with \ref{fig:null}
 \end{figure}
 
@@ -259,63 +259,59 @@
 
 \begin{figure}[H]
 	\includegraphics[width=\linewidth]{Pictures/heatmap_markets.pdf} % Figure image
-	\caption{Full-sample Sharpe ratio of following each actor in each individual market, by signal definition, for holding horizons of 4 weeks (top) and 26 weeks (bottom).} % Figure caption
+	\caption{Full-sample Sharpe ratio of following each actor in each individual market, by signal definition, for holding horizons of 1 week (top) and 13 weeks (bottom).} % Figure caption
 	\label{fig:markets} % Label for referencing with \ref{fig:markets}
 \end{figure}
 
 \newpage
-\section*{Appendix B: Python code}
-\placeholder{Short introduction to the code: structure of the project (data download, signals, backtest engine, metrics, reporting), how to run it, and where it is available (GitHub).}
+\section*{Appendix B: Code and replication}
+The complete Python code, the backtest results and the source of this paper are available on GitHub: \url{https://github.com/leospecks/smart-money}. The repository is organised as follows:
 
-\begin{minted}{python}
-pip -q install pandas numpy requests yfinance matplotlib
+\begin{itemize}
+	\item \texttt{smart\_money/}: data download (CFTC and Yahoo Finance), signal definitions, backtest engine and performance metrics; all settings are in \texttt{config.py}
+	\item \texttt{run\_backtest.py}: runs all 180 configurations and writes the results to \texttt{results/}
+	\item \texttt{sanity\_checks.py}: self-checks of the backtest engine
+	\item \texttt{make\_paper\_figures.py}: creates the figures of this paper in \texttt{paper/Pictures/}
+	\item \texttt{paper/}: \LaTeX{} source of this paper
+\end{itemize}
+
+\noindent\textbf{Replicating the results}\
+
+\noindent The code requires Python 3.10 or newer. Clone the repository and install the dependencies:
+\begin{minted}[bgcolor=pybg, fontsize=\small, breaklines]{bash}
+git clone https://github.com/leospecks/smart-money.git
+cd smart-money
+pip install -r requirements.txt
 \end{minted}
 
-\begin{minted}{python}
-# NET POSITION OF EACH ACTOR, NORMALISED BY OPEN INTEREST
-def net_positions(cot):
-    out = {}
-    for actor, (lc, sc) in ACTORS.items():
-        x = cot.assign(net=(cot[lc] - cot[sc]) / cot["open_interest_all"])
-        out[actor] = x.pivot(index="report_date", columns="market", values="net")
-    return out
+\noindent Run the self-checks of the backtest engine. On the first run, the CFTC positions and the price data are downloaded and cached in \texttt{data/}:
+\begin{minted}[bgcolor=pybg, fontsize=\small, breaklines]{bash}
+python sanity_checks.py
 \end{minted}
 
-\begin{minted}{python}
-# SIGNAL DEFINITIONS (ONLY PAST INFORMATION IS USED)
-def make_signal(net, kind):
-    out = {}
-    for m in net.columns:
-        s = net[m].dropna()
-        if kind == "level":
-            x = s
-        elif kind.startswith("chg"):
-            x = s.diff(int(kind[3:]))
-        elif kind.startswith("z"):
-            w = int(kind[1:])
-            x = (s - s.rolling(w).mean()) / s.rolling(w).std()
-        out[m] = np.sign(x)
-    return pd.DataFrame(out).reindex(net.index)
+\noindent Run the backtest with futures prices (main results) and with ETF proxies (robustness check). Each run writes \texttt{grid.csv} with all configurations, markets and periods, and overview charts to \texttt{results/futures/} or \texttt{results/etf/}:
+\begin{minted}[bgcolor=pybg, fontsize=\small, breaklines]{bash}
+python run_backtest.py
+python run_backtest.py --source etf
 \end{minted}
 
-\begin{minted}{python}
-# WEEKLY SIGNAL -> DAILY POSITION WITH PUBLICATION LAG AND H OVERLAPPING TRANCHES
-def daily_position(signal, horizon, trading_days, lag_days):
-    ed = entry_dates(signal.index, trading_days, lag_days)
-    sig = signal.copy()
-    sig.index = ed.values
-    pos = sig.fillna(0.0).rolling(horizon, min_periods=1).sum() / horizon
-    return pos.reindex(trading_days).ffill()
+\noindent Optional arguments for the sensitivity analysis:
+\begin{minted}[bgcolor=pybg, fontsize=\small, breaklines]{bash}
+python run_backtest.py --lag 3          # publication lag in calendar days (default 6)
+python run_backtest.py --cost-mult 2    # multiplier on the trading costs (0 = frictionless)
+python run_backtest.py --refresh        # download the newest CFTC and price data
 \end{minted}
 
-\begin{minted}{python}
-# DAILY P&L WITH VOLATILITY TARGETING AND COSTS
-def run(signal, ret, lev, horizon, cfg):
-    pos = daily_position(signal, horizon, ret.index, cfg.lag_days)
-    w = pos * lev                          # exposure decided at the close of day t
-    gross = w.shift(1) * ret               # earns the return of day t+1
-    cost = (w.diff().abs() * bps / 1e4).shift(1)
-    return gross - cost
+\noindent Create the figures and compile the paper (requires a \LaTeX{} distribution; \texttt{-shell-escape} is needed for \texttt{minted}):
+\begin{minted}[bgcolor=pybg, fontsize=\small, breaklines]{bash}
+python make_paper_figures.py
+cd paper
+pdflatex -shell-escape main.tex
+bibtex main
+pdflatex -shell-escape main.tex
+pdflatex -shell-escape main.tex
 \end{minted}
+
+\noindent\placeholder{Note on reproducibility: the CFTC data are revised only rarely, but Yahoo Finance price histories can change slightly over time and new weeks are added with every download, so re-running the code later may give slightly different numbers. State the date of the data download used in this paper (28 November 2026).}
 
 \end{document}

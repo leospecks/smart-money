@@ -39,15 +39,21 @@ Russell 2000 data only starts in 2017.
   - Each signal runs in two versions: `follow` copies it and `fade` takes the opposite side.
 - **Timing.** Positions are as of Tuesday and are published on Friday. A trade is entered at the
   first close on or after report date + 6 days (Monday). Use `--lag` to change this.
-- **Horizon H.** H is 1, 4, 13 or 26 weeks, run as overlapping weekly tranches with 1/H of
-  capital each. The position is therefore the average of the last H signals.
+- **Horizon H.** H is 1 or 3 trading days, or 1, 4, 13 or 26 weeks.
+  - Weekly horizons run as H overlapping weekly tranches with 1/H of capital each, so the
+    position is the average of the last H signals.
+  - Day horizons open the position at the entry close with full capital, hold it for H trading
+    days, then stay flat until the next report is traded. They trade twice a week, so costs
+    matter most here. Short holds only make sense close to the release; `--lag 3` (Friday
+    close) is an optimistic variant, since rates and FX futures settle before the 15:30 ET
+    release.
 - **Sizing.**
   - Each market is scaled to 10% volatility, using trailing 60-day vol with a leverage cap of 5x.
   - The portfolio is the equal-risk average of all markets.
   - Per-market costs are about one tick (`COST_BPS`).
 - **Benchmark.** Always long, with the same sizing, timing and costs.
 - **Validation.** In-sample runs to 2019 and out-of-sample covers 2020 onward. The grid has
-  3 actors × 5 signals × 2 directions × 4 horizons = 120 configurations.
+  3 actors × 5 signals × 2 directions × 6 horizons = 180 configurations.
 - **Roll gaps.** Front-month futures jump when the contract rolls. A large move that the ETF
   proxy does not confirm is treated as a roll gap and set to 0.
 
@@ -86,7 +92,7 @@ Each run writes the following to `results/<source>/`:
   - in-sample (~13.5 years): about ±0.5
   - out-of-sample (~7 years): about ±0.75
 
-  With 120 configurations tested, the best in-sample cell is heavily selection-biased.
+  With 180 configurations tested, the best in-sample cell is heavily selection-biased.
 
 ## Paper
 

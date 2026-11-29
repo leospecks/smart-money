@@ -40,19 +40,40 @@ def leverage(ret: pd.DataFrame, cfg: BacktestConfig) -> pd.DataFrame:
     return (cfg.vol_target / vol).clip(upper=cfg.max_leverage)
 
 
-def daily_position(signal: pd.DataFrame, horizon: int, trading_days: pd.DatetimeIndex, lag_days: int):
-    """Weekly signal (index = report date) -> daily target position decided at each day's close."""
+def parse_horizon(horizon) -> tuple[int, str]:
+    """'3d' -> (3, 'd'), '4w' -> (4, 'w'); a bare int means weeks."""
+    if isinstance(horizon, (int, np.integer)):
+        return int(horizon), "w"
+    return int(horizon[:-1]), horizon[-1]
+
+
+def daily_position(signal: pd.DataFrame, horizon, trading_days: pd.DatetimeIndex, lag_days: int):
+    """Weekly signal (index = report date) -> daily target position decided at each day's close.
+
+    horizon 'Nw': N overlapping weekly tranches with 1/N of capital each (always invested).
+    horizon 'Nd' (N < 5): one tranche with full capital, held for N trading days after the entry
+                          close, then flat until the next report is traded.
+    """
+    n, unit = parse_horizon(horizon)
     ed = entry_dates(signal.index, trading_days, lag_days)
     sig = signal.copy()
     sig.index = ed.values
     sig = sig[sig.index.notna()]
     sig = sig[~sig.index.duplicated(keep="last")]
-    # per market: tranche average over that market's own reports (NaN = flat)
-    pos = sig.fillna(0.0).rolling(horizon, min_periods=1).sum() / horizon
     # markets with no report yet stay NaN -> excluded from portfolio until they start
-    started = sig.notna().cummax()
-    pos = pos.where(started)
-    return pos.reindex(trading_days).ffill()
+    started = sig.notna().cummax().reindex(trading_days).ffill().fillna(False).astype(bool)
+    if unit == "w":
+        # per market: tranche average over that market's own reports (NaN = flat)
+        pos = sig.fillna(0.0).rolling(n, min_periods=1).sum() / n
+        pos = pos.reindex(trading_days).ffill()
+    elif unit == "d":
+        # position set at the entry close earns the next n daily returns -> it must be held at
+        # the closes of the entry day and the following n-1 days
+        pos = sig.fillna(0.0).reindex(trading_days)
+        pos = (pos.ffill(limit=n - 1) if n > 1 else pos).fillna(0.0)
+    else:
+        raise ValueError(horizon)
+    return pos.where(started)
 
 
 def run(signal: pd.DataFrame, ret: pd.DataFrame, lev: pd.DataFrame, horizon: int,

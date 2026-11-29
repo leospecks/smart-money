@@ -17,7 +17,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 from run_backtest import load_all
 from smart_money import backtest as bt
-from smart_money.config import ACTORS, RESULTS_DIR, ROOT, BacktestConfig
+from smart_money.config import ACTORS, HORIZONS, RESULTS_DIR, ROOT, BacktestConfig
 from smart_money.metrics import stats
 from smart_money.signals import make_signal
 
@@ -44,7 +44,7 @@ plt.rcParams.update({
 # palette (validated reference palette; categorical in fixed order)
 C = {"dealer": "#257de0", "asset_mgr": "#f47230", "lev_funds": "#00b894"}
 BENCH = "#191919"
-BLUE_RAMP = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]   # ordinal: horizons 1/4/13/26w
+BLUE_RAMP = ["#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]  # ordinal: horizons, short -> long
 GRAY = "#9c9c9c"
 DIVERGING = LinearSegmentedColormap.from_list(
     "rb", ["#a8282a", "#ec4647", "#efefef", "#338ced", "#1757ac"])
@@ -128,9 +128,8 @@ def fig_heatmap_portfolio(grid):
     fig, axes = plt.subplots(1, 2, figsize=(TEXTWIDTH, 4.2), sharey=True, layout="constrained")
     for ax, per, name in zip(axes, ["IS", "OOS"], ["In-sample 2006--2019", "Out-of-sample 2020--2026"]):
         mat = p[p.period == per].pivot_table(index=["actor", "signal"], columns="horizon", values="sharpe")
-        mat = mat.reindex([(a, s) for a in ACTORS for s in SIG_LABEL])
+        mat = mat.reindex(index=[(a, s) for a in ACTORS for s in SIG_LABEL], columns=HORIZONS)
         mat.index = [_row_label(a, s) for a, s in mat.index]
-        mat.columns = [f"{h}w" for h in mat.columns]
         im = _heat(ax, mat)
         ax.set_title(f"{name} (always long: ${b[per]:.2f}$)", loc="left")
         ax.set_xlabel("holding horizon $H$")
@@ -138,7 +137,7 @@ def fig_heatmap_portfolio(grid):
     save(fig, "heatmap_portfolio.pdf")
 
 
-def fig_heatmap_markets(grid, horizons=(4, 26)):
+def fig_heatmap_markets(grid, horizons=("1w", "13w")):
     mk = grid[(grid.direction == "follow") & (grid.period == "FULL") &
               (grid.market != "PORTFOLIO") & (grid.actor != "benchmark")]
     markets = list(dict.fromkeys(mk.market))
@@ -156,18 +155,18 @@ def fig_heatmap_markets(grid, horizons=(4, 26)):
             mat.index = [names[m] for m in mat.index]
             mat.columns = [SIG_LABEL[k] for k in mat.columns]
             im = _heat(ax, mat)
-            ax.set_title(f"{ACTOR_LABEL[a]}, $H={h}$w", loc="left")
+            ax.set_title(f"{ACTOR_LABEL[a]}, $H$ = {h}", loc="left")
     fig.colorbar(im, ax=axes, shrink=0.5, label="Sharpe ratio (full sample)", location="bottom")
     save(fig, "heatmap_markets.pdf")
 
 
 def fig_equity(curves, bench, cfg):
-    fig, axes = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.6), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.9), sharey=True, layout="constrained")
     for ax, a in zip(axes, ACTORS):
         ax.axvspan(pd.Timestamp(cfg.oos_start), bench.index[-1], color="#f2f2f2", zorder=0, lw=0)
         for h, col in zip(cfg.horizons, BLUE_RAMP):
             c = curves[(a, h)]
-            ax.plot((1 + c).cumprod(), color=col, lw=1.0, label=f"copy, $H={h}$w")
+            ax.plot((1 + c).cumprod(), color=col, lw=1.0, label=f"copy, $H$ = {h}")
         ax.plot((1 + bench).cumprod(), color=BENCH, lw=1.3, label="always long")
         ax.set_yscale("log")
         ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%.1f"))
@@ -178,7 +177,7 @@ def fig_equity(curves, bench, cfg):
         ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%Y"))
     axes[0].set_ylabel("growth of 1")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="outside upper center", ncol=5)
+    fig.legend(h, l, loc="outside upper center", ncol=4)
     save(fig, "equity_level.pdf")
 
 
